@@ -1,0 +1,60 @@
+package pl.kuna.bindwheel;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import com.mojang.blaze3d.platform.InputConstants;
+
+abstract class Target extends Screen {
+    Target(Component name) { super(name); }
+    abstract void drawPanel(GuiGraphicsExtractor graphics,int mouseX,int mouseY);
+//if 26.3 26.4.1
+    private boolean textActive;
+    void textFocus(boolean enabled) {
+        if (textActive != enabled) {
+            textActive = enabled;
+            minecraft.onTextInputFocusChange(this,enabled);
+        }
+    }
+    static boolean down(Minecraft mc, InputConstants.Key key, boolean fallback) {
+        int n = key.getValue();
+        if (key.getType()==InputConstants.Type.MOUSE)
+            return n>=1 && n<=8 && (org.lwjgl.sdl.SDLMouse.SDL_GetMouseState(null,null) & (1<<(n-1)))!=0;
+        return n>0 && n<512 && InputConstants.isKeyDown(n);
+    }
+//else
+    void textFocus(boolean enabled) {}
+    static boolean down(Minecraft mc, InputConstants.Key key, boolean fallback) {
+        int n = key.getValue();
+        if (key.getType()==InputConstants.Type.MOUSE) return n>=0 && n<8 &&
+                org.lwjgl.glfw.GLFW.glfwGetMouseButton(mc.getWindow().handle(),n)==1;
+        if (key.getType()==InputConstants.Type.SCANCODE) return fallback;
+        return n>=32 && n<=348 && InputConstants.isKeyDown(mc.getWindow(),n);
+    }
+//end
+//if 26.1.2
+    static Screen screen(Minecraft mc) { return mc.screen; }
+    static void show(Minecraft mc,Screen next) { mc.setScreen(next); }
+//else
+    static Screen screen(Minecraft mc) { return mc.gui.screen(); }
+    static void show(Minecraft mc,Screen next) { mc.gui.setScreen(next); }
+//end
+//if 26.4.1
+    @Override public void extractBackground(GuiGraphicsExtractor g) {}
+    @Override public void extractRenderState(GuiGraphicsExtractor g) { drawPanel(g,g.mouseX(),g.mouseY()); }
+//else
+    @Override public void extractBackground(GuiGraphicsExtractor g,int mx,int my,float delta) {}
+    @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta) { drawPanel(g,mx,my); }
+//end
+    static void texture(GuiGraphicsExtractor g,Identifier id,int x,int y,int size,int u,int v,boolean icon,int tint) {
+        int region = icon ? 64 : 512;
+//if 26.4.1
+        var pipeline = net.minecraft.client.gui.GuiPipeline.TEXTURED;
+//else
+        var pipeline = net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
+//end
+        g.blit(pipeline,id,x,y,u,v,size,size,region,region,512,icon?192:512,tint);
+    }
+}
