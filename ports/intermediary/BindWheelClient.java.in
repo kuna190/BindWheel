@@ -1,0 +1,164 @@
+package pl.kuna.bindwheel;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.*;
+import org.lwjgl.glfw.GLFW;
+
+// Intermediary names are the actual production API on these four Fabric targets.
+// class_310 = MinecraftClient, class_304 = KeyBinding, class_437 = Screen, class_332 = DrawContext.
+public final class BindWheelClient implements ClientModInitializer {
+    private static final Wheel.Trigger trigger = new Wheel.Trigger();
+    private static class_304 open;
+    private static Bindings data;
+
+    private static class_2960 identifier(String path) {
+//if 1.20.1
+        return new class_2960("bindwheel",path);
+//else
+        return class_2960.method_60655("bindwheel",path);
+//end
+    }
+    @Override public void onInitializeClient() {
+        data = new Bindings(FabricLoader.getInstance().getConfigDir().resolve("bindwheel.json"));
+//if 1.21.11
+        var category = class_304.class_11900.method_74698(identifier("main"));
+//else
+        String category = "key.category.bindwheel.main";
+//end
+        open = KeyBindingHelper.registerKeyBinding(new class_304("key.bindwheel.open",GLFW.GLFW_KEY_LEFT_ALT,category));
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            boolean pressed = false;
+            while (open.method_1436()) pressed = true;
+            boolean allowed = mc.field_1755 == null && mc.field_1724 != null && mc.field_1687 != null
+                    && mc.method_1562() != null && mc.field_1729.method_1613();
+            if (trigger.poll(held(mc), pressed, allowed)) {
+                UiLanguage.followGame(mc.method_1526().method_4669());
+                mc.method_1507(new Menu());
+            }
+        });
+    }
+
+    private static boolean held(class_310 mc) {
+        if (mc == null || !mc.method_1569() || open.method_1415()) return false;
+        var key = KeyBindingHelper.getBoundKeyOf(open);
+        int n = key.method_1444();
+        long window = mc.method_22683().method_4490();
+        if (key.method_1442() == class_3675.class_307.field_1672)
+            return n >= 0 && n <= GLFW.GLFW_MOUSE_BUTTON_LAST && GLFW.glfwGetMouseButton(window,n)==GLFW.GLFW_PRESS;
+        if (key.method_1442() == class_3675.class_307.field_1671)
+            return mc.field_1755 instanceof Menu || open.method_1434();
+        return n >= GLFW.GLFW_KEY_SPACE && n <= GLFW.GLFW_KEY_LAST && GLFW.glfwGetKey(window,n)==GLFW.GLFW_PRESS;
+    }
+
+    private static final class Menu extends class_437 implements Canvas {
+        private final Panel panel = new Panel(data,this::finish,256);
+        private final class_2960[] ids = new class_2960[TEXTURES.length];
+        private class_332 g;
+
+        Menu() {
+            super(class_2561.method_43470("BindWheel"));
+            for (int i=0; i<ids.length; i++) ids[i] = identifier("textures/gui/"+TEXTURES[i]+".png");
+        }
+
+        private boolean active() {
+            class_310 mc = field_22787;
+            return mc != null && mc.field_1755 == this && mc.field_1724 != null
+                    && mc.field_1687 != null && mc.method_1562() != null;
+        }
+        private void finish(String action) {
+            panel.cancel();
+            class_310 mc = field_22787;
+            if (mc == null || mc.field_1755 != this) return;
+            var connection = mc.method_1562();
+            mc.method_1507(null);
+            if (action != null && connection != null && connection == mc.method_1562())
+                connection.method_45730(action);
+        }
+        @Override public boolean method_25421() { return false; }
+        @Override public void method_25393() { if (!active() || panel.wheel() && !held(field_22787)) finish(null); }
+        @Override public void method_25432() { panel.cancel(); }
+        private boolean release(boolean matches) {
+            if (matches) {
+                trigger.released();
+                if (panel.wheel()) finish(null);
+            }
+            return true;
+        }
+        private boolean click(double x,double y,int button) {
+            if (active()) panel.click(field_22789,field_22790,x,y,button,held(field_22787));
+            return true;
+        }
+        private boolean press(int key,int modifiers) {
+            panel.key(key,(modifiers & (GLFW.GLFW_MOD_CONTROL|GLFW.GLFW_MOD_SUPER))!=0,field_22787.field_1774::method_1460);
+            return true;
+        }
+//if 1.21.11
+        @Override public boolean method_16803(class_11908 e) { return release(open.method_1417(e)); }
+        @Override public boolean method_25406(class_11909 e) { return release(open.method_1433(e)); }
+        @Override public boolean method_25402(class_11909 e,boolean twice) {
+            return click(e.comp_4798(),e.comp_4799(),e.method_74245());
+        }
+        @Override public boolean method_25400(class_11905 e) { panel.type(Character.toString(e.comp_4793())); return true; }
+        @Override public boolean method_25404(class_11908 e) { return press(e.comp_4795(),e.comp_4797()); }
+//else
+        @Override public boolean method_16803(int key,int scan,int mods) { return release(open.method_1417(key,scan)); }
+        @Override public boolean method_25406(double x,double y,int button) { return release(open.method_1433(button)); }
+        @Override public boolean method_25402(double x,double y,int button) { return click(x,y,button); }
+        @Override public boolean method_25400(char ch,int mods) { panel.type(String.valueOf(ch)); return true; }
+        @Override public boolean method_25404(int key,int scan,int mods) { return press(key,mods); }
+//end
+//if 1.20.1
+        @Override public void method_25420(class_332 ctx) {}
+//else
+        @Override public void method_25420(class_332 ctx,int mx,int my,float delta) {}
+//end
+        @Override public void method_25394(class_332 ctx,int mx,int my,float delta) {
+            if (!active() || panel.wheel() && !held(field_22787)) return;
+            g = ctx;
+            try { panel.draw(this,field_22789,field_22790,mx,my); } finally { g = null; }
+        }
+        @Override public int measure(String s) { return field_22793.method_1727(s); }
+        @Override public void rect(int a,int b,int c,int d,int argb) { g.method_25294(a,b,c,d,argb); }
+        @Override public void text(String s,int x,int y,int c) { g.method_51433(field_22793,s,x,y,c,true); }
+        @Override public void quad(int id,int x,int y,int size,int u,int v,int tint,int turn) {
+            if ((tint>>>24)==0) return;
+            var pose = g.method_51448();
+            int region = id==5 ? 64 : 512;
+            int texHeight = id==5 ? 192 : 512;
+//if 1.21.11
+            if (turn!=0) {
+                pose.pushMatrix();
+                pose.translate(x+size/2f,y+size/2f);
+                pose.rotate((float)(turn*Wheel.STEP));
+                x = y = -size/2;
+            }
+            try { g.method_25293(class_10799.field_56883, ids[id],x,y,u,v,size,size,region,region,512,texHeight,tint); }
+            finally { if (turn!=0) pose.popMatrix(); }
+//else
+            if (turn!=0) {
+                pose.method_22903();
+                pose.method_22904(x+size/2f,y+size/2f,0);
+                pose.method_22907(new org.joml.Quaternionf().rotationZ((float)(turn*Wheel.STEP)));
+                x = y = -size/2;
+            }
+            try {
+//if 1.21.4
+                g.method_25293(class_1921::method_62277,ids[id],x,y,u,v,size,size,region,region,512,texHeight,tint);
+//else
+                com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+                com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+                g.method_51422(((tint>>16)&255)/255f,((tint>>8)&255)/255f,(tint&255)/255f,(tint>>>24)/255f);
+                try { g.method_25293(ids[id],x,y,size,size,u,v,region,region,512,texHeight); }
+                finally {
+                    g.method_51422(1,1,1,1);
+                    com.mojang.blaze3d.systems.RenderSystem.disableBlend();
+                }
+//end
+            } finally { if (turn!=0) pose.method_22909(); }
+//end
+        }
+    }
+}
