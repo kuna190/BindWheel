@@ -1,10 +1,10 @@
 # BindWheel
 
-**Minecraft Java 1.21.10 · Fabric · Client-side · [MIT](LICENSE)**
+**Minecraft Java · Fabric and Forge · Client-side · [MIT](LICENSE)**
 
 Hold **Left Alt** to see your commands. Click a slot to run one command or open a subwheel in the same spot. Release the key to cancel, even when a slot is highlighted.
 
-[Download BindWheel 1.2.0](downloads/BindWheel-1.2.0-mc1.21.10.jar?raw=true) · [What's new](CHANGELOG.md)
+[Choose your Minecraft version](#install) · [What's new](CHANGELOG.md)
 
 ![A highlighted Gear slot on the main wheel and its eight shortcuts on the second wheel](docs/preview.png)
 
@@ -12,25 +12,27 @@ Hold **Left Alt** to see your commands. Click a slot to run one command or open 
 
 ## Install
 
-Use **Minecraft Java 1.21.10** with **Java 21**. Install BindWheel on the client. The server needs no BindWheel installation.
+Choose **one** JAR for your exact game version. Put it and the listed dependencies in the client’s `mods` folder. The server needs no BindWheel installation.
 
-- [Fabric Loader](https://fabricmc.net/use/installer/) 0.17.2 or newer for Minecraft Java 1.21.10
-- [Fabric API](https://modrinth.com/mod/fabric-api) for 1.21.10
-- [YetAnotherConfigLib (YACL)](https://modrinth.com/mod/yacl) 3.8.2 or newer for Fabric 1.21.10
-- [Mod Menu](https://modrinth.com/mod/modmenu) is optional. It adds another way to open the settings.
+| Minecraft Java | Loader | Java | Extra mods | Download |
+| --- | --- | --- | --- | --- |
+| 26.4.1 | Fabric | 25 | Fabric API | [1.3.0 beta 1](downloads/BindWheel-1.3.0-beta.1-fabric-mc26.4.1.jar?raw=true) |
+| 26.3 | Fabric | 25 | Fabric API | [1.3.0 beta 1](downloads/BindWheel-1.3.0-beta.1-fabric-mc26.3.jar?raw=true) |
+| 26.2 | Fabric | 25 | Fabric API | [1.3.0 beta 1](downloads/BindWheel-1.3.0-beta.1-fabric-mc26.2.jar?raw=true) |
+| 26.1.2 | Fabric | 25 | Fabric API | [1.3.0 beta 1](downloads/BindWheel-1.3.0-beta.1-fabric-mc26.1.2.jar?raw=true) |
+| 1.21.11 | Fabric | 21 | Fabric API | [1.3.0 beta 1](downloads/BindWheel-1.3.0-beta.1-fabric-mc1.21.11.jar?raw=true) |
+| 1.21.10 | Fabric | 21 | Fabric API + YACL 3.8.2+ | [1.2.0 release](downloads/BindWheel-1.2.0-mc1.21.10.jar?raw=true) |
+| 1.21.4 | Fabric | 21 | Fabric API | [1.3.0 beta 1](downloads/BindWheel-1.3.0-beta.1-fabric-mc1.21.4.jar?raw=true) |
+| 1.21.1 | Fabric | 21 | Fabric API | [1.3.0 beta 1](downloads/BindWheel-1.3.0-beta.1-fabric-mc1.21.1.jar?raw=true) |
+| 1.20.1 | Fabric | 17 | Fabric API | [1.3.0 beta 1](downloads/BindWheel-1.3.0-beta.1-fabric-mc1.20.1.jar?raw=true) |
+| 1.12.2 | Forge | 8 | None | [1.3.0 beta 1](downloads/BindWheel-1.3.0-beta.1-forge-mc1.12.2.jar?raw=true) |
+| 1.8.9 | Forge | 8 | None | [1.3.0 beta 1](downloads/BindWheel-1.3.0-beta.1-forge-mc1.8.9.jar?raw=true) |
 
-Place the mod JAR, Fabric API and YACL in your instance's `mods` folder. If you're upgrading from KoloBindow, remove the old JAR and keep `config/bindwheel.json`. Both versions use the mod ID `bindwheel`.
+Install [Forge](https://files.minecraftforge.net/) or [Fabric Loader](https://fabricmc.net/use/installer/) for the selected row. Fabric builds require [Fabric API](https://modrinth.com/mod/fabric-api). The 1.21.10 release also requires [YACL](https://modrinth.com/mod/yacl) and supports [Mod Menu](https://modrinth.com/mod/modmenu).
 
-<details>
-<summary>Verify the download</summary>
+The ten beta builds have a built-in editor. Automated tests cover the wheel, editor and saved settings. In-game verification is pending. On 1.8.9, commands are limited to 100 characters including the slash. Longer commands are blocked.
 
-SHA-256 for `BindWheel-1.2.0-mc1.21.10.jar`
-
-```text
-fd1c8ba25cbf0de9367a0070e4eb477c70c332a8dacf2daa7d0667cf2d02248a
-```
-
-</details>
+Keep `config/bindwheel.json` when upgrading. Remove the older BindWheel or KoloBindow JAR before installing a new one. [SHA-256 checksums](downloads/SHA256SUMS.txt) are available for every download.
 
 ## Controls
 
@@ -56,7 +58,7 @@ Commands run with your usual permissions. Replace the examples with commands ava
 
 ## Language and appearance
 
-Right-click the center of the wheel, select **Appearance → Language**, choose a language and save. You can also open the settings through Mod Menu.
+Right-click the center. In the beta builds, click the language button to cycle through languages and save. Use **RGB** for colors, **%** for transparency and size, and **Aa** for display options. On 1.21.10, use Appearance → Language or open the settings through Mod Menu.
 
 | Language | Menu path |
 | --- | --- |
@@ -70,6 +72,10 @@ Right-click the center of the wheel, select **Appearance → Language**, choose 
 Choose from **20 icons**, including a pet, armor set, potion and pouch. Adjust the colors of the ring, center, text, icons and highlight, or try the violet and gold preset. Adjust transparency and background dimming. Scale the wheel from 60% to 140%. Hide the command preview while streaming. Resetting the appearance keeps your language and shortcuts.
 
 ## Build from source
+
+For the ten beta versions, follow the [multi-version build guide](ports/README.md).
+
+### Minecraft 1.21.10
 
 Use a JDK 21 environment. The project includes a Gradle build for Fabric Loom and an offline Windows build for a matching Prism Launcher installation.
 
