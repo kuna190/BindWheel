@@ -1,0 +1,38 @@
+# Gradle, IDEs and generated files
+.gradle/
+build/
+out/
+bin/
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+*.class
+*.log
+*.tmp
+*.jar
+!downloads/BindWheel-1.2.0-mc1.21.10.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# Local Minecraft files, private settings and backups
+run/
+.minecraft/
+.fabric/
+mods/
+saves/
+screenshots/
+config/
+bindwheel.json*
+*.bak
+*.key
+*.pem
+.env
+.env.*
+local.properties
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
