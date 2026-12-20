@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "bindwheel",
+  "version": "1.2.0",
+  "name": "BindWheel",
+  "description": "A customizable command wheel with subwheels and up to 64 shortcuts. Hold Left Alt, click to run a command, or release to cancel.",
+  "license": "MIT",
+  "environment": "client",
+  "icon": "assets/bindwheel/icon.png",
+  "entrypoints": {
+    "client": [
+      "pl.kuna.bindwheel.BindWheelClient"
+    ],
+    "modmenu": [
+      "pl.kuna.bindwheel.ModMenuIntegration"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.17.2",
+    "minecraft": "1.21.10",
+    "java": ">=21",
+    "fabric-api": "*",
+    "yet_another_config_lib_v3": ">=3.8.2"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}
